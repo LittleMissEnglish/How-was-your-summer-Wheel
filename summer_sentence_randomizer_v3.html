@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Let's make a sentence!</title>
+<style>
+  :root{
+    --aqua:#20c7d7;
+    --aqua2:#7ee8ee;
+    --cream:#f7e5c7;
+    --ink:#111;
+    --green:#62c530;
+    --red:#ff3f45;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;font-family:Arial,Helvetica,sans-serif;background:#15bfd0}
+  body{display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .stage{
+    position:relative;
+    width:min(100vw,177.78vh);
+    aspect-ratio:16/9;
+    background:
+      radial-gradient(circle at 12% 32%, rgba(255,255,255,.2) 0 4%, transparent 4.5%),
+      radial-gradient(circle at 82% 73%, rgba(255,255,255,.18) 0 5%, transparent 5.5%),
+      linear-gradient(135deg,#26c8db 0%,#12b7ca 100%);
+    overflow:hidden;
+    border:6px solid #0d7380;
+  }
+  .header{
+    height:16%;
+    background:var(--cream);
+    display:flex;
+    align-items:center;
+    padding:0 4%;
+    gap:2%;
+    border-bottom:4px solid #0d7380;
+  }
+  .bubble{
+    width:5.5%;
+    aspect-ratio:1;
+    border:4px solid #111;
+    border-radius:50%;
+    background:white;
+    position:relative;
+  }
+  .bubble:after{
+    content:"";
+    position:absolute;
+    width:25%; height:25%;
+    background:white;
+    border-left:4px solid #111;
+    border-bottom:4px solid #111;
+    left:8%; bottom:-10%;
+    transform:rotate(-25deg);
+  }
+  h1{
+    margin:0;
+    font-size:clamp(28px,4.2vw,76px);
+    font-weight:900;
+    letter-spacing:-1px;
+  }
+  .sun{position:absolute;right:4%;top:3%;font-size:clamp(40px,6vw,100px);transform:rotate(-8deg)}
+  .decor{position:absolute;font-size:clamp(25px,4vw,70px);opacity:.95;filter:saturate(1.05)}
+  .d1{left:4%;top:22%}.d2{left:46%;top:18%}.d3{right:5%;top:22%}.d4{left:2%;bottom:4%}.d5{right:1%;bottom:5%}
+  
+  .content{
+    position:relative;
+    height:84%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:3.2% 3%;
+  }
+  .wheel{
+    position:relative;
+    background:#fffdf7;
+    border:10px solid #111;
+    border-radius:50%;
+    box-shadow:0 10px 0 rgba(0,0,0,.15);
+    cursor:pointer;
+    user-select:none;
+    -webkit-tap-highlight-color:transparent;
+    transition:transform .12s ease;
+  }
+  .wheel:active{transform:scale(.985)}
+  .game-panel{
+    width:94%;
+    height:88%;
+    background:#fff;
+    border:4px solid #59c8d5;
+    border-radius:28px;
+    display:grid;
+    grid-template-columns:12% 42% 34% 12%;
+    align-items:center;
+    justify-items:center;
+    padding:2% 1.5%;
+    box-shadow:0 8px 0 rgba(0,0,0,.08);
+  }
+  #activityWheel{width:92%;aspect-ratio:1}
+  #signWheel{width:86%;aspect-ratio:1}  .activity-display{
+    position:absolute;
+    inset:7%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    text-align:center;
+  }
+  .activity-emoji{
+    font-size:clamp(110px,13vw,240px);
+    line-height:1;
+    filter:drop-shadow(0 5px 2px rgba(0,0,0,.12));
+  }  .sign-display{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:clamp(120px,14vw,250px);
+    font-weight:1000;
+    line-height:1;
+  }
+  .plus{color:var(--green)}
+  .minus{color:var(--red)}
+  .flash{animation:flash .18s ease}
+  @keyframes flash{50%{transform:scale(1.06)}}
+  .mini-label{
+    position:absolute;
+    top:5%;left:50%;
+    transform:translateX(-50%);
+    padding:.5% 1.2%;
+    border-radius:999px;
+    background:rgba(255,255,255,.85);
+    border:3px solid rgba(17,17,17,.9);
+    font-weight:900;
+    font-size:clamp(10px,.9vw,18px);
+  }
+  .spin-wrap{
+    display:contents;
+  }
+  .spin-button{
+    border:4px solid #111;
+    background:#fff;
+    color:#111;
+    font-weight:1000;
+    border-radius:20px;
+    width:84%;
+    min-height:clamp(92px,11vh,150px);
+    padding:0.7em 0.35em;
+    font-size:clamp(13px,1.2vw,22px);
+    cursor:pointer;
+    box-shadow:0 8px 0 rgba(0,0,0,.15);
+    user-select:none;
+    -webkit-tap-highlight-color:transparent;
+    transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;
+    line-height:1.15;
+  }
+  .spin-button.activity-btn{
+    background:linear-gradient(180deg,#43d7e4,#18b9c7);
+    color:white;
+  }
+  .spin-button.sign-btn{
+    background:linear-gradient(180deg,#ff7382,#f24c63);
+    color:white;
+  }
+  .spin-button:hover{transform:translateY(-2px);filter:brightness(1.04)}
+  .spin-button:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.15)}
+  .spin-button small{
+    display:block;
+    font-size:.68em;
+    letter-spacing:.8px;
+    margin-top:.22em;
+    color:inherit;
+  }
+  .arrow{
+    display:block;
+    font-size:1.6em;
+    line-height:.8;
+    margin:.15em 0;
+  }
+  .footer-note{
+    position:absolute;
+    right:2.5%;bottom:1.5%;
+    font-size:clamp(10px,.8vw,16px);
+    color:rgba(0,0,0,.5);
+    font-weight:700;
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="header">
+    <div class="bubble"></div>
+    <h1>Let's make a sentence!</h1>
+    <div class="sun">🕶️</div>
+  </div>
+
+  <div class="decor d1">🍉</div>
+  <div class="decor d2">🛟</div>
+  <div class="decor d3">🌼</div>
+  <div class="decor d4">🍋</div>
+  <div class="decor d5">🌴</div>
+
+  <div class="content">
+    <div class="game-panel">
+      <button class="spin-button activity-btn" id="activityButton">
+        CLICK<span class="arrow">→</span>TO SPIN
+      </button>
+
+      <div class="wheel" id="activityWheel" aria-label="Random activity wheel">
+        <div class="activity-display" id="activityDisplay">
+          <div class="activity-emoji" id="activityEmoji">🎧</div>
+        </div>
+      </div>
+
+      <div class="wheel" id="signWheel" aria-label="Random plus or minus wheel">
+        <div class="sign-display plus" id="signDisplay">+</div>
+      </div>
+
+      <button class="spin-button sign-btn" id="signButton">
+        CLICK<span class="arrow">←</span>TO SPIN
+      </button>
+    </div>
+  </div>
+  <div class="footer-note">🎮 random result • 🔊 sound on</div>
+</div>
+
+<script>
+const activities = [
+  {emoji:"🎧", label:"LISTEN TO MUSIC"},
+  {emoji:"😴", label:"WAKE UP LATE"},
+  {emoji:"🍦", label:"EAT ICE CREAM"},
+  {emoji:"🏃", label:"DO SPORT"},
+  {emoji:"🐕", label:"WALK THE DOG"},
+  {emoji:"🏛️", label:"VISIT A MUSEUM"},
+  {emoji:"🏖️", label:"GO TO THE BEACH"},
+  {emoji:"📖", label:"READ A BOOK"},
+  {emoji:"🏊", label:"SWIM"},
+  {emoji:"📺", label:"WATCH NETFLIX"},
+  {emoji:"🚲", label:"RIDE A BIKE"},
+  {emoji:"🎲", label:"PLAY BOARD GAMES"},
+  {emoji:"🎨", label:"DRAW"}
+];
+
+let activitySpinning = false;
+let signSpinning = false;
+
+const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+function tone(freq=520, duration=.045, type="square", volume=.035){
+  if(ctx.state === "suspended") ctx.resume();
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = type;
+  o.frequency.value = freq;
+  g.gain.value = volume;
+  o.connect(g); g.connect(ctx.destination);
+  const t = ctx.currentTime;
+  g.gain.setValueAtTime(volume,t);
+  g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  o.start(t); o.stop(t+duration);
+}
+function tick(i){
+  const notes=[480,560,640,720];
+  tone(notes[i%notes.length], .035, "square", .035);
+}
+function buttonSound(){
+  tone(330,.055,"square",.04);
+  setTimeout(()=>tone(500,.055,"square",.035),45);
+}
+function stopSound(){
+  tone(660,.07,"triangle",.06);
+  setTimeout(()=>tone(880,.08,"triangle",.055),70);
+  setTimeout(()=>tone(1175,.16,"sine",.05),145);
+}
+
+function animateSpin({steps, minDelay, maxDelay, update, done}){
+  let i=0;
+  function step(){
+    update(i);
+    tick(i);
+    const p = i/(steps-1);
+    const eased = p*p*p;
+    const delay = minDelay + (maxDelay-minDelay)*eased;
+    i++;
+    if(i < steps) setTimeout(step, delay);
+    else {
+      stopSound();
+      done && done();
+    }
+  }
+  step();
+}
+
+function spinActivity(){
+  if(activitySpinning) return;
+  activitySpinning = true;
+  buttonSound();
+  const display = document.getElementById("activityDisplay");
+  const emoji = document.getElementById("activityEmoji");
+  const finalIndex = Math.floor(Math.random()*activities.length);
+  let cursor = Math.floor(Math.random()*activities.length);
+  const steps = 26 + Math.floor(Math.random()*9);
+
+  animateSpin({
+    steps,
+    minDelay:45,
+    maxDelay:260,
+    update:(i)=>{
+      if(i === steps-1) cursor = finalIndex;
+      else cursor = (cursor + 1 + Math.floor(Math.random()*3)) % activities.length;
+      emoji.textContent = activities[cursor].emoji;
+      display.classList.remove("flash");
+      void display.offsetWidth;
+      display.classList.add("flash");
+    },
+    done:()=>{ activitySpinning=false; }
+  });
+}
+
+document.getElementById("activityButton").addEventListener("click", spinActivity);
+
+function spinSign(){
+  if(signSpinning) return;
+  signSpinning = true;
+  buttonSound();
+  const sign = document.getElementById("signDisplay");
+  const finalPlus = Math.random() < .5;
+  const steps = 20 + Math.floor(Math.random()*8);
+
+  animateSpin({
+    steps,
+    minDelay:55,
+    maxDelay:280,
+    update:(i)=>{
+      let plus = (i % 2 === 0);
+      if(i === steps-1) plus = finalPlus;
+      sign.textContent = plus ? "+" : "−";
+      sign.className = "sign-display " + (plus ? "plus" : "minus");
+      sign.classList.remove("flash");
+      void sign.offsetWidth;
+      sign.classList.add("flash");
+    },
+    done:()=>{ signSpinning=false; }
+  });
+}
+
+document.getElementById("signButton").addEventListener("click", spinSign);
+</script>
+</body>
+</html>
